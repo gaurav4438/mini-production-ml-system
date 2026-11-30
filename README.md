@@ -1,7 +1,7 @@
 # Mini Production ML System: Real-Time Card Fraud Scoring
 
-An end-to-end production ML system for **(Financial Transaction Fraud Detection)**
-of the *ML Model Engineering* assignment. It covers leak-free temporal splitting, a
+An end-to-end production ML system for **financial transaction fraud detection**, built for the
+*ML Model Engineering* assignment. It covers leak-free temporal splitting, a
 train-only preprocessing pipeline, interpretable baselines plus a tuned LightGBM, cost-optimal
 thresholding, a FastAPI service with Pydantic validation and a fallback path, a batch scoring
 CLI, empirical latency and throughput profiling, and tiered drift monitoring.
@@ -15,7 +15,7 @@ CLI, empirical latency and throughput profiling, and tiered drift monitoring.
 | `/predict` end-to-end latency, p50 / p95 / p99 | 2.7 / 3.3 / 3.8 ms |
 | Batch CLI throughput (427k rows, incl. CSV I/O) | ~73,000 records/s |
 | Concept-drift check (simulated) | PR-AUC 0.759 → 0.371, monitor action `RETRAIN` |
-| Tests | 40 passing |
+| Tests | 41 passing |
 
 Measured on a 2-vCPU Linux container. Full numbers are in `reports/*.json`.
 
@@ -34,7 +34,7 @@ pip install -r requirements.txt                         # or requirements-lock.t
 python -m src.data_pipeline     # downloads the 102 MB ULB dataset, splits it, runs the leakage audit
 python -m src.train             # ~3 min: baselines + LightGBM grid, writes artifacts/
 python -m src.evaluate          # error analysis of the test split from the saved artifacts
-python -m pytest -q             # 40 tests
+python -m pytest -q             # 41 tests
 ```
 
 Or run the whole pipeline (data → train → tests → batch → benchmark → drift → report) with
@@ -110,7 +110,7 @@ or `PAGE_ONCALL`. If the window has a `Class` label column, it also runs the con
 
 ```bash
 python reports/build_report.py --student-id 2025EM1200007 --name "Gaurav Kumar Singh" \
-       --repo-url https://github.com/<you>/mini-production-ml-system
+       --repo-url https://github.com/gaurav4438/mini-production-ml-system
 ```
 
 All numbers in the PDF are read from `reports/*.json`, so the report always matches the code.
@@ -145,7 +145,7 @@ mini-production-ml-system/
 │   ├── drift.py                tiered monitor: data quality, score drift, PSI + KS, concept drift
 │   ├── shift_impact.py         model + fallback quality under a simulated incident
 │   └── day_shift.py            documents the day-1 → day-2 covariate shift
-├── tests/                      40 tests: schemas, API, pipeline, inference integrity, monitoring
+├── tests/                      41 tests: schemas, API, pipeline, inference integrity, monitoring
 └── reports/                    metrics JSON, figures, report builder, bundled fonts
 ```
 
@@ -157,7 +157,10 @@ mini-production-ml-system/
   straddle two partitions. Raw `Time` is *not* a feature; only cyclic hour-of-day is used.
 * **Leakage audit**: temporal order, ID overlap, and duplicate feature vectors between train and
   test (896 test rows share a vector with train, all legitimate micro-payments, 0 frauds).
-  The scaler statistics are asserted to equal the train statistics.
+  The scaler statistics are asserted to equal the train statistics. The audit also detects one
+  leak no downstream code can remove: the data provider fitted the PCA behind V1–V28 on all
+  48 hours (|mean| 4e-12 and |corr| 2e-11 over the full file vs 0.32 and 0.10 on train). It is
+  reported as a residual risk rather than hidden.
 * **Imbalance**: `scale_pos_weight` ∈ {1, 23.3 = √ratio, 541.8 = ratio} was searched. Weighting
   *hurt* validation PR-AUC (best: 0.856 unweighted, 0.828 at 23.3, 0.813 at 541.8), so the final
   model is unweighted and the imbalance is handled by the decision threshold, chosen on business cost

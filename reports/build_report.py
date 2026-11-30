@@ -174,8 +174,9 @@ def build(student_id: str, name: str, repo: str, out_dir: Path) -> Path:
         P("Executive summary", "h1"),
         P(f"We built a complete fraud-scoring system on the public ULB credit-card dataset "
           f"({EXPECTED_ROWS:,} card transactions over 48 hours, "
-          f"0.17% fraud). Data is split by <b>strict time cut-offs</b>, and every preprocessing statistic is fitted "
-          f"on the training window only, as an automated leakage audit verifies. A cost-aware LightGBM model reaches "
+          f"0.17% fraud). Data is split by <b>strict time cut-offs</b>, and every statistic our pipeline learns is fitted "
+          f"on the training window only, as an automated leakage audit verifies. The audit also flags the one leak "
+          f"we cannot remove: the provider fitted its anonymising PCA on all 48 hours. A cost-aware LightGBM model reaches "
           f"<b>PR-AUC {f3(lt['pr_auc'])}</b> (95% CI {f3(lt['pr_auc_95ci'][0])}–{f3(lt['pr_auc_95ci'][1])}) on the "
           f"untouched final 6 hours, against {f3(res[LR]['test']['pr_auc'])} for a class-balanced logistic "
           f"regression and {f3(res[RULE_N]['test']['pr_auc'])} for a one-feature rule. It catches "
@@ -225,8 +226,7 @@ def build(student_id: str, name: str, repo: str, out_dir: Path) -> Path:
         P("<b>Why this dataset.</b> It is the standard public benchmark for real card fraud. Fraud is 0.17% of "
           "transactions, which matches the brief's &lt;1% extreme-imbalance focus. It has a real time axis, so a "
           "temporal split is possible, and it is large enough (285k rows) for meaningful latency and throughput "
-          "tests. The PCA anonymisation limits feature engineering. We treat that as a fixed upstream contract, "
-          "as a fraud team consuming a feature store would."),
+          "tests. The PCA anonymisation limits feature engineering; we treat it as a fixed upstream contract."),
 
         P("2. Data, leak-free splitting and leakage audit", "h1"),
         P("<b>Partitioning strategy.</b> The 48-hour timeline is cut at the 70th and 85th percentiles of "
@@ -244,8 +244,7 @@ def build(student_id: str, name: str, repo: str, out_dir: Path) -> Path:
             ["Test", f"{sp['test']['time_start_h']:.1f}–{sp['test']['time_end_h']:.1f} h", f"{sp['test']['rows']:,}",
              str(sp['test']['frauds']), f"{sp['test']['fraud_rate_pct']:.3f}%", "evaluated once, at the end"],
         ], [0.13, 0.15, 0.12, 0.1, 0.12, 0.38]),
-        P("Table 1. Temporal split. Exact duplicate rows in train were removed (716) so repeated records do "
-          "not get extra weight. Validation and test are left untouched to reflect real traffic.", "cap"),
+        P("Table 1. Temporal split. 716 exact duplicate rows were removed from train only; val/test reflect real traffic.", "cap"),
         P("<b>Leakage safeguards and audit.</b> <font name='Mono' size='9'>data_pipeline.leakage_audit()</font> "
           "runs on every build and fails it if a hard rule is broken. Its results:"),
         table([
@@ -257,8 +256,15 @@ def build(student_id: str, name: str, repo: str, out_dir: Path) -> Path:
             ["Preprocessing statistics", "scaler means = train means (asserted)", "imputer, clipper and scaler see train rows only"],
             ["Test vectors identical to a train vector", f"{au['test_rows_with_train_duplicate_vector']} rows, "
              f"{au['frauds_among_duplicated_test_rows']} frauds", "all are repeated small legitimate payments, so fraud recall is not inflated"],
+            ["Upstream PCA on V1–V28 (by the data provider)",
+             ("<b>fitted on all 48 h</b>" if au["upstream_pca_fitted_on_full_period"] else "train-only")
+             + f": |mean| {au['pca_max_abs_mean_full']:.0e}, |corr| {au['pca_max_abs_corr_full']:.0e} on full file "
+             f"vs {au['pca_max_abs_mean_train']:.2f}, {au['pca_max_abs_corr_train']:.2f} on train",
+             "residual look-ahead in every use of this dataset; cannot be undone downstream. In production, "
+             "refit the PCA on past data only"],
         ], [0.3, 0.3, 0.4]),
-        P("Table 2. Automated leakage audit (reports/split_summary.json).", "cap"),
+        P("Table 2. Automated leakage audit (reports/split_summary.json). The last row is reported, not hidden: our "
+          "own pipeline adds no further look-ahead.", "cap"),
         P("<b>Feature contract.</b> Model inputs are V1–V28, <i>log</i>(1 + amount) to tame the heavy right skew "
           "(median €22, max €25,691), and a cyclic sin/cos encoding of hour-of-day. Time-of-day matters in fraud "
           "and can be computed in production. The raw elapsed-time counter cannot. <i>Time</i> counts seconds from the "

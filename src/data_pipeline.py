@@ -11,10 +11,11 @@ import json
 import logging
 import urllib.request
 
+import numpy as np
 import pandas as pd
 
 from src.config import (
-    DATA_DIR, DATA_URL, EXPECTED_FRAUDS, EXPECTED_ROWS, ID_COL, RAW_CSV,
+    DATA_DIR, DATA_URL, EXPECTED_FRAUDS, EXPECTED_ROWS, ID_COL, PCA_FEATURES, RAW_CSV,
     RAW_INPUT_FEATURES, REPORT_DIR, TARGET, TRAIN_FRAC, VAL_FRAC,
 )
 
@@ -79,7 +80,31 @@ def _row_hashes(df: pd.DataFrame) -> pd.Series:
     )
 
 
-def leakage_audit(splits: dict[str, pd.DataFrame]) -> dict:
+def _pca_signature(df: pd.DataFrame) -> tuple[float, float]:
+    """Largest |mean| and largest |pairwise correlation| of V1..V28 in `df`.
+    PCA output is exactly centred and uncorrelated on the data the PCA was fitted on."""
+    corr = df[PCA_FEATURES].corr().to_numpy(copy=True)
+    np.fill_diagonal(corr, 0.0)
+    return float(df[PCA_FEATURES].mean().abs().max()), float(np.abs(corr).max())
+
+
+def upstream_pca_audit(raw: pd.DataFrame, train: pd.DataFrame) -> dict:
+    """Residual leakage we cannot remove: did the DATA PROVIDER fit its PCA on all 48 h?
+
+    If V1..V28 are exactly centred/uncorrelated over the full file but not over the
+    training window, the provider's PCA saw the validation/test period. Every user of
+    this dataset inherits that; we report it rather than hide it (it is not a hard
+    failure because no downstream choice can undo it)."""
+    m_full, c_full = _pca_signature(raw)
+    m_tr, c_tr = _pca_signature(train)
+    return {
+        "upstream_pca_fitted_on_full_period": bool(m_full < 1e-6 and c_full < 1e-6 and (m_tr > 1e-3 or c_tr > 1e-3)),
+        "pca_max_abs_mean_full": m_full, "pca_max_abs_mean_train": m_tr,
+        "pca_max_abs_corr_full": c_full, "pca_max_abs_corr_train": c_tr,
+    }
+
+
+def leakage_audit(splits: dict[str, pd.DataFrame], raw: pd.DataFrame | None = None) -> dict:
     """Machine-checkable leakage audit. Raises if a hard rule is violated."""
     tr, va, te = splits["train"], splits["val"], splits["test"]
     # Same feature vector (ignoring time) appearing in train and test would let
@@ -100,6 +125,8 @@ def leakage_audit(splits: dict[str, pd.DataFrame]) -> dict:
         "frauds_among_duplicated_test_rows": int(te.loc[dup_mask, TARGET].sum()),
         "raw_time_used_as_feature": False,  # enforced by config.MODEL_FEATURES
     }
+    if raw is not None:
+        audit.update(upstream_pca_audit(raw, tr))
     if not audit["temporal_order_ok"] or audit["id_overlap"]:
         raise AssertionError(f"leakage audit failed: {audit}")
     return audit
@@ -123,7 +150,7 @@ def run(fetch: bool = True) -> dict[str, pd.DataFrame]:
         fetch_raw()
     df = load_raw()
     splits = temporal_split(df)
-    audit = leakage_audit(splits)
+    audit = leakage_audit(splits, raw=df)
     summary = {"splits": summarize(splits), "leakage_audit": audit}
     PROCESSED.mkdir(parents=True, exist_ok=True)
     REPORT_DIR.mkdir(parents=True, exist_ok=True)

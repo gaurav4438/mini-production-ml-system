@@ -49,3 +49,18 @@ def test_imputer_handles_missing_inputs():
     x = s["test"][RAW_INPUT_FEATURES].head(5).copy()
     x.loc[:, ["V3", "Time"]] = np.nan
     assert np.isfinite(pre.transform(x).to_numpy()).all()
+
+
+def test_upstream_pca_audit_detects_pca_fitted_on_full_period():
+    from sklearn.decomposition import PCA
+    from src.data_pipeline import upstream_pca_audit
+
+    rng = np.random.default_rng(0)
+    n = 3000
+    base = rng.normal(size=(n, 28)) @ rng.normal(size=(28, 28))
+    base[n // 2:] += 0.8                    # the later period looks different
+    cut = int(0.7 * n)
+    for fit_rows, expect in ((slice(None), True), (slice(0, cut), False)):
+        pca = PCA(n_components=28).fit(base[fit_rows])
+        df = pd.DataFrame(pca.transform(base), columns=PCA_FEATURES)
+        assert upstream_pca_audit(df, df.iloc[:cut])["upstream_pca_fitted_on_full_period"] is expect

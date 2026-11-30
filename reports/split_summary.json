@@ -31,6 +31,11 @@
     "id_overlap": 0,
     "test_rows_with_train_duplicate_vector": 896,
     "frauds_among_duplicated_test_rows": 0,
-    "raw_time_used_as_feature": false
+    "raw_time_used_as_feature": false,
+    "upstream_pca_fitted_on_full_period": true,
+    "pca_max_abs_mean_full": 3.5188740145852935e-12,
+    "pca_max_abs_mean_train": 0.32298243373429386,
+    "pca_max_abs_corr_full": 1.573955966599579e-11,
+    "pca_max_abs_corr_train": 0.10330245551820808
   }
 }
