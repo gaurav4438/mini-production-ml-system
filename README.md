@@ -15,7 +15,7 @@ CLI, empirical latency and throughput profiling, and tiered drift monitoring.
 | `/predict` end-to-end latency, p50 / p95 / p99 | 2.7 / 3.3 / 3.8 ms |
 | Batch CLI throughput (427k rows, incl. CSV I/O) | ~73,000 records/s |
 | Concept-drift check (simulated) | PR-AUC 0.759 → 0.371, monitor action `RETRAIN` |
-| Tests | 41 passing |
+| Tests | 43 passing |
 
 Measured on a 2-vCPU Linux container. Full numbers are in `reports/*.json`.
 
@@ -34,7 +34,7 @@ pip install -r requirements.txt                         # or requirements-lock.t
 python -m src.data_pipeline     # downloads the 102 MB ULB dataset, splits it, runs the leakage audit
 python -m src.train             # ~3 min: baselines + LightGBM grid, writes artifacts/
 python -m src.evaluate          # error analysis of the test split from the saved artifacts
-python -m pytest -q             # 41 tests
+python -m pytest -q             # 43 tests
 ```
 
 Or run the whole pipeline (data → train → tests → batch → benchmark → drift → report) with
@@ -79,7 +79,9 @@ curl -s -X POST localhost:8000/predict -H 'content-type: application/json' \
 
 Missing `V*` / `Time` values are imputed with the **training** median and reported in `warnings`.
 Values outside the training range are clipped and reported. `Amount` is never imputed.
-Set `FRAUD_FORCE_FALLBACK=1` to start the service in degraded (rule-only) mode.
+Set `FRAUD_FORCE_FALLBACK=1` to start the service in degraded (rule-only) mode. If even the
+fallback rule cannot be loaded, the service still starts and answers every request with a structured
+`503`, so callers can apply their own default instead of timing out.
 
 ### Batch scoring
 
@@ -145,13 +147,13 @@ mini-production-ml-system/
 │   ├── drift.py                tiered monitor: data quality, score drift, PSI + KS, concept drift
 │   ├── shift_impact.py         model + fallback quality under a simulated incident
 │   └── day_shift.py            documents the day-1 → day-2 covariate shift
-├── tests/                      41 tests: schemas, API, pipeline, inference integrity, monitoring
+├── tests/                      43 tests: schemas, API, pipeline, inference integrity, monitoring
 └── reports/                    metrics JSON, figures, report builder, bundled fonts
 ```
 
 ## Design decisions (short version; see the PDF for details)
 
-* **Reproducibility**: LightGBM runs with `deterministic=True`. Clean runs on Python 3.11 and 3.13
+* **Reproducibility**: LightGBM runs with `deterministic=True`. Clean runs on Python 3.11, 3.12 and 3.13
   give identical metrics, and the golden-sample scores match to 0.0.
 * **Split**: strict time cut-offs (70/15/15 of the 48-hour timeline). Ties at a cut-off can never
   straddle two partitions. Raw `Time` is *not* a feature; only cyclic hour-of-day is used.

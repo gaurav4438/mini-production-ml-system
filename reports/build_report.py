@@ -49,8 +49,10 @@ GOOD = colors.HexColor("#E6F4EA")
 ST = {
     "body": ParagraphStyle("body", fontName="Body", fontSize=11, leading=14.2, textColor=INK, spaceAfter=5),
     "small": ParagraphStyle("small", fontName="Body", fontSize=9.5, leading=12, textColor=MUTED, spaceAfter=4),
-    "h1": ParagraphStyle("h1", fontName="Body-Bold", fontSize=15, leading=19, textColor=ACCENT, spaceBefore=10, spaceAfter=5),
-    "h2": ParagraphStyle("h2", fontName="Body-Bold", fontSize=12, leading=15, textColor=INK, spaceBefore=7, spaceAfter=3),
+    "h1": ParagraphStyle("h1", fontName="Body-Bold", fontSize=15, leading=19, textColor=ACCENT, spaceBefore=10, spaceAfter=5,
+                         keepWithNext=1),
+    "h2": ParagraphStyle("h2", fontName="Body-Bold", fontSize=12, leading=15, textColor=INK, spaceBefore=7, spaceAfter=3,
+                         keepWithNext=1),
     "cell": ParagraphStyle("cell", fontName="Body", fontSize=9.5, leading=11.5, textColor=INK),
     "cellb": ParagraphStyle("cellb", fontName="Body-Bold", fontSize=9.5, leading=11.5, textColor=INK),
     "cap": ParagraphStyle("cap", fontName="Body-Italic", fontSize=9.5, leading=11.5, textColor=MUTED, alignment=TA_CENTER, spaceAfter=8),
@@ -174,8 +176,9 @@ def build(student_id: str, name: str, repo: str, out_dir: Path) -> Path:
         P("Executive summary", "h1"),
         P(f"We built a complete fraud-scoring system on the public ULB credit-card dataset "
           f"({EXPECTED_ROWS:,} card transactions over 48 hours, "
-          f"0.17% fraud). Data is split by <b>strict time cut-offs</b>, and every statistic our pipeline learns is fitted "
-          f"on the training window only, as an automated leakage audit verifies. The audit also flags the one leak "
+          f"0.17% fraud). Data is split by <b>strict time cut-offs</b>. Every preprocessing statistic and model weight is fitted "
+          f"on the training window only; validation is used just for early stopping, model choice and the threshold; "
+          f"the test window is scored once. An automated leakage audit verifies this. The audit also flags the one leak "
           f"we cannot remove: the provider fitted its anonymising PCA on all 48 hours. A cost-aware LightGBM model reaches "
           f"<b>PR-AUC {f3(lt['pr_auc'])}</b> (95% CI {f3(lt['pr_auc_95ci'][0])}–{f3(lt['pr_auc_95ci'][1])}) on the "
           f"untouched final 6 hours, against {f3(res[LR]['test']['pr_auc'])} for a class-balanced logistic "
@@ -199,8 +202,9 @@ def build(student_id: str, name: str, repo: str, out_dir: Path) -> Path:
         f"bit-level equivalence enforced by tests.",
         f"<b>Feature drift ≠ model decay.</b> The anonymised features shift sharply between day 1 and day 2 "
         f"(V1 PSI ≈ {next(r['psi'] for r in dt['features'] if r['feature'] == 'V1'):.1f}), yet the score "
-        f"distribution barely moves (PSI {dt['score_psi']:.2f}) and PR-AUC holds. Monitoring is therefore tiered, "
-        f"so that only data-quality or output drift can page an engineer or trigger retraining. A label-based "
+        f"distribution barely moves (PSI {dt['score_psi']:.2f}) and PR-AUC holds. Monitoring is therefore tiered: "
+        f"input drift alone never pages anyone or triggers retraining; broken data pages on-call, and output drift "
+        f"or measured accuracy loss triggers retraining. A label-based "
         f"check catches concept drift that is invisible to input monitoring (simulated: PR-AUC "
         f"{f3(dt['tier4_concept']['pr_auc'])} → {f3(dc['tier4_concept']['pr_auc'])}, action RETRAIN).",
     ])
@@ -364,19 +368,20 @@ def build(student_id: str, name: str, repo: str, out_dir: Path) -> Path:
         CondPageBreak(5 * cm),
         P("4. Production system architecture and inference", "h1"),
         P("<b>Decoupling.</b> Training code never runs at serving time. <font name='Mono' size='9'>ModelService.load()</font> "
-          "reads five artifacts: the fitted preprocessor, the LightGBM model, the fallback rule, a model card "
-          "(version, threshold, feature list, dataset SHA-256, library versions) and the drift reference profile. "
+          "reads four artifacts once at start-up: the fitted preprocessor, the LightGBM model, the fallback rule and a "
+          "model card (version, threshold, feature list, dataset SHA-256, library versions). A fifth, the drift "
+          "reference profile, is read only by the monitor. "
           "<font name='Mono' size='9'>score_array()</font> is a pure, vectorised function used by both the API and "
           "the batch CLI, so online and offline scores are identical by construction."),
-        fig("architecture.png", 0.88, "Figure 3. System architecture and data flow. Training writes versioned "
-            "artifacts. The API and batch CLI load them once and share one scoring module. Request logs feed "
-            "the drift monitor."),
         P(f"<b>Compiled preprocessing path.</b> Profiling showed the booster itself needs "
           f"{ip['booster_only_single_row']['p50_ms']:.2f} ms per row, while the full sklearn pipeline + predict_proba "
           f"took {ip['sklearn_pipeline_single_row']['p50_ms']:.1f} ms (median), mostly pandas overhead. At load time, the service reads the <i>fitted</i> parameters "
           "(training min/max, medians, means, scales) into a NumPy implementation. Before serving, it checks this "
           "path against the sklearn pipeline on 64 synthetic rows with NaNs and outliers, and refuses to start if "
           "they disagree. The tests repeat the check on real data with tolerance 10<super>−12</super>."),
+        fig("architecture.png", 0.88, "Figure 3. System architecture and data flow. Training writes versioned "
+            "artifacts. The API and batch CLI load them once and share one scoring module. Request logs feed "
+            "the drift monitor."),
         P("<b>Online API (FastAPI).</b> <font name='Mono' size='9'>GET /health</font> (\"ok\", or \"degraded\" when "
           "on the fallback), <font name='Mono' size='9'>GET /metadata</font>, <font name='Mono' size='9'>POST /predict</font> "
           "and <font name='Mono' size='9'>POST /predict/batch</font> (1–1,000 items). Each response carries the score, "
@@ -401,7 +406,7 @@ def build(student_id: str, name: str, repo: str, out_dir: Path) -> Path:
           "marked <i>REJECTED</i> rather than given a default score. It ends with a JSON summary line (rows, "
           "rejected, flagged, records/s) and exit code 0, 2 or 3 for orchestration tools."),
         P(f"<b>Tests ({n_tests}, all passing).</b> Schema rules; API status codes and error bodies; fallback on forced "
-          "degradation and on a simulated booster crash; temporal-split ordering and train-only statistics on "
+          "degradation and on a simulated booster crash; structured 500 and 503 responses; temporal-split ordering and train-only statistics on "
           "synthetic data; every monitoring tier and the request-log reader; and <i>inference integrity</i>: the serialized artifacts reproduce the training-time scores "
           "of a frozen 50-row golden sample exactly, and the API, batch CLI and sklearn pipeline all agree."),
     ]
@@ -418,7 +423,7 @@ def build(student_id: str, name: str, repo: str, out_dir: Path) -> Path:
             ["Measurement", "p50", "p95", "p99", "Throughput", "Errors"],
             ["/predict end-to-end (client)", f"{seq['p50_ms']:.2f} ms", f"{seq['p95_ms']:.2f} ms", f"{seq['p99_ms']:.2f} ms", "", f"{seq['error_rate']:.0%}"],
             ["/predict server-side", f"{srv['p50_ms']:.2f} ms", f"{srv['p95_ms']:.2f} ms", f"{srv['p99_ms']:.2f} ms", "", ""],
-        ] + [[f"/predict, {c['concurrency']} concurrent clients", f"{c['p50_ms']:.1f} ms", f"{c['p95_ms']:.1f} ms",
+        ] + [[f"/predict, {c['concurrency']} concurrent client{'s' if c['concurrency'] > 1 else ''}", f"{c['p50_ms']:.1f} ms", f"{c['p95_ms']:.1f} ms",
               f"{c['p99_ms']:.1f} ms", f"{c['throughput_rps']:.0f} req/s", f"{c['error_rate']:.0%}"] for c in conc] + [
             [f"/predict/batch, {bat['records_per_call']} records", f"{bat['p50_ms']:.1f} ms", f"{bat['p95_ms']:.1f} ms",
              f"{bat['p99_ms']:.1f} ms", f"{bat['records_per_s']:,.0f} rec/s", "0%"],
@@ -521,8 +526,8 @@ def build(student_id: str, name: str, repo: str, out_dir: Path) -> Path:
         f"{pct(sens['chosen']['cost_saving_pct'] / 100)} for the model. Every response says "
         f"<i>scoring_path: fallback_rule</i>, and /health reports \"degraded\". This is tested with an injected "
         f"booster crash, and can be forced with <font name='Mono' size='9'>FRAUD_FORCE_FALLBACK=1</font>.",
-        "<b>Hard failure</b>: only if the tiny JSON rule file is also unreadable. The service then returns 503, so "
-        "the payment gateway applies its own default (approve below a limit, step-up authentication above it).",
+        "<b>Hard failure</b>: only if the tiny JSON rule file is also unreadable. The service still starts and "
+        "answers every request with a structured 503 (tested), so the payment gateway applies its own default (approve below a limit, step-up authentication above it).",
         "<b>Isolation</b>: invalid requests get 422 without touching the model. Batch rows with bad amounts are "
         "REJECTED individually, so the rest of the file is still scored. Unhandled errors return a structured 500 "
         "with a request ID for tracing.",
@@ -535,8 +540,8 @@ def build(student_id: str, name: str, repo: str, out_dir: Path) -> Path:
         P(f"It contains all source code, pinned dependencies (requirements.txt, plus a full lock file "
           f"requirements-lock.txt), the trained artifacts, the {n_tests}-test suite, a Makefile and a README with setup "
           f"and curl/batch examples. The pinned set was installed in fresh virtualenvs on Python 3.11, 3.12 and "
-          f"3.13. A from-scratch run (download → train → tests → benchmark → report) on 3.11 reproduces every "
-          f"metric of the 3.13 run exactly, helped by LightGBM's deterministic mode. This report is generated "
+          f"3.13. A from-scratch run (download → train → tests → benchmark → report) on 3.11 and on 3.12 reproduces "
+          f"every metric of the 3.13 run exactly, helped by LightGBM's deterministic mode. This report is generated "
           "by <font name='Mono' size='9'>reports/build_report.py</font> from the JSON results, so every number "
           "here is reproducible from the code. The dataset (102 MB) is fetched automatically, and its row and "
           "fraud counts are verified after download."),
@@ -555,7 +560,7 @@ def build(student_id: str, name: str, repo: str, out_dir: Path) -> Path:
              "monitoring/  drift · shift_impact · day_shift\n"
              "artifacts/   preprocessor.joblib · model.joblib · fallback_rule.json\n"
              "             model_card.json · reference_profile.json\n"
-             "tests/       schemas · api · pipeline · inference_integrity (+ golden fixture)\n"
+             "tests/       schemas · api · pipeline · inference_integrity · drift (+ golden fixture)\n"
              "reports/     *.json results · figures/ · build_report.py · fonts/"),
 
         P("7. Limitations and next steps", "h1"),

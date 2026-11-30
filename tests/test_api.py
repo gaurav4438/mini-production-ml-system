@@ -84,3 +84,40 @@ def test_fallback_when_model_raises(client, payload, monkeypatch):
     monkeypatch.setattr(svc.model.booster_, "predict", boom)
     body = client.post("/predict", json=payload).json()
     assert body["scoring_path"] == "fallback_rule"
+
+
+import pytest  # noqa: E402
+from fastapi.testclient import TestClient  # noqa: E402
+
+from serving.app import app  # noqa: E402
+
+
+@pytest.fixture()
+def isolated_state():
+    """Run a second app lifecycle without disturbing the session-scoped client."""
+    saved = dict(STATE)
+    yield
+    STATE.clear(); STATE.update(saved)
+
+
+def test_unhandled_error_returns_structured_500(isolated_state, payload, monkeypatch):
+    with TestClient(app, raise_server_exceptions=False) as c:
+        monkeypatch.setattr(STATE["svc"], "score_array", lambda *a, **k: 1 / 0)
+        r = c.post("/predict", json=payload)
+    assert r.status_code == 500
+    body = r.json()
+    assert body["error"] == "internal_error" and body["request_id"] and "Traceback" not in body["detail"]
+
+
+def test_hard_failure_returns_503_instead_of_crashing(isolated_state, payload, monkeypatch):
+    from serving import app as app_module
+
+    def broken(*a, **k):
+        raise FileNotFoundError("fallback_rule.json unreadable")
+
+    monkeypatch.setattr(app_module.ModelService, "load", broken)
+    with TestClient(app) as c:                       # service still starts
+        assert c.get("/health").status_code == 503
+        r = c.post("/predict", json=payload)
+        assert r.status_code == 503 and r.json()["error"] == "unavailable"
+        assert c.post("/predict/batch", json={"transactions": [payload]}).status_code == 503

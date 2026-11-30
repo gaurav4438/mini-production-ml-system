@@ -19,9 +19,10 @@ import uuid
 from contextlib import asynccontextmanager
 
 import numpy as np
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from serving.model_service import ModelService
 from serving.schemas import (
@@ -49,11 +50,18 @@ STATE: dict = {}
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    STATE["svc"] = ModelService.load()
     STATE["started"] = time.time()
-    svc = STATE["svc"]
-    log.info(json.dumps({"event": "startup", "model_version": svc.model_version,
-                         "model_loaded": svc.model_ready, "load_errors": svc.load_errors}))
+    try:
+        STATE["svc"] = ModelService.load()
+    except Exception as e:  # noqa: BLE001
+        # Hard failure: even the fallback rule is unusable. Stay up and answer 503 so the
+        # caller (payment gateway / load balancer) applies its own default instead of timing out.
+        STATE["svc"] = None
+        log.critical(json.dumps({"event": "startup_failed", "error": str(e)[:300]}))
+    else:
+        svc = STATE["svc"]
+        log.info(json.dumps({"event": "startup", "model_version": svc.model_version,
+                             "model_loaded": svc.model_ready, "load_errors": svc.load_errors}))
     yield
     STATE.clear()
 
@@ -62,7 +70,10 @@ app = FastAPI(title="Fraud Scoring Service", version="1.0.0", lifespan=lifespan)
 
 
 def _svc() -> ModelService:
-    return STATE["svc"]
+    svc = STATE.get("svc")
+    if svc is None:
+        raise HTTPException(status_code=503, detail="scoring unavailable: model and fallback rule failed to load")
+    return svc
 
 
 # ------------------------------------------------------------------ middleware
@@ -86,6 +97,14 @@ async def validation_handler(request: Request, exc: RequestValidationError):
     detail = [{"loc": list(e.get("loc", [])), "msg": e.get("msg"), "type": e.get("type")} for e in exc.errors()]
     body = ErrorResponse(error="invalid_payload", detail=detail, request_id=request.state.request_id)
     return JSONResponse(status_code=422, content=body.model_dump())
+
+
+@app.exception_handler(StarletteHTTPException)
+async def http_handler(request: Request, exc: StarletteHTTPException):
+    # Same structured body as every other error (404 unknown route, 503 unavailable, ...).
+    body = ErrorResponse(error="unavailable" if exc.status_code == 503 else "http_error",
+                         detail=str(exc.detail), request_id=getattr(request.state, "request_id", "-"))
+    return JSONResponse(status_code=exc.status_code, content=body.model_dump())
 
 
 @app.exception_handler(Exception)
@@ -138,7 +157,8 @@ def _score(txs: list) -> list[Prediction]:
 
 
 @app.post("/predict", response_model=PredictResponse,
-          responses={422: {"model": ErrorResponse}, 500: {"model": ErrorResponse}})
+          responses={422: {"model": ErrorResponse}, 500: {"model": ErrorResponse},
+                     503: {"model": ErrorResponse}})
 def predict(tx: Transaction):
     t0 = time.perf_counter()
     p = _score([tx])[0]
@@ -146,7 +166,8 @@ def predict(tx: Transaction):
 
 
 @app.post("/predict/batch", response_model=BatchResponse,
-          responses={422: {"model": ErrorResponse}, 500: {"model": ErrorResponse}})
+          responses={422: {"model": ErrorResponse}, 500: {"model": ErrorResponse},
+                     503: {"model": ErrorResponse}})
 def predict_batch(req: BatchRequest):
     t0 = time.perf_counter()
     preds = _score(req.transactions)
