@@ -160,7 +160,6 @@ def build(student_id: str, name: str, repo: str, out_dir: Path) -> Path:
     hl = lambda s: f'<font backColor="#FFF3B0">{html.escape(s)}</font>' if placeholder(s) else html.escape(s)
     story += [
         Spacer(1, 0.2 * cm),
-        P("BITS PILANI · WORK INTEGRATED LEARNING PROGRAMMES · ML MODEL ENGINEERING", "small"),
         Paragraph("Design &amp; Build a Mini Production ML System", ParagraphStyle(
             "t", fontName="Body-Bold", fontSize=24, leading=28, textColor=ACCENT, spaceAfter=4)),
         Paragraph("Real-time card-fraud scoring: leak-free pipeline, FastAPI serving, profiling and drift monitoring",
@@ -585,7 +584,7 @@ def build(student_id: str, name: str, repo: str, out_dir: Path) -> Path:
 
     doc = SimpleDocTemplate(str(out), pagesize=A4, leftMargin=2 * cm, rightMargin=2 * cm, topMargin=1.8 * cm,
                             bottomMargin=2 * cm, title="Design & Build a Mini Production ML System — Fraud Scoring",
-                            author=name if not placeholder(name) else "", subject="BITS WILP ML Model Engineering Assignment")
+                            author=name if not placeholder(name) else "", subject="")
     doc.build(story, onFirstPage=on_page, onLaterPages=on_page)
     return out
 
