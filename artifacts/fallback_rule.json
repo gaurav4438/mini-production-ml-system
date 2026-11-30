@@ -1,0 +1,9 @@
+{
+  "feature": "V17",
+  "direction": "less_than",
+  "threshold": -2.727255265230108,
+  "score_if_flagged": 0.7606837606837606,
+  "score_if_not_flagged": 0.0004992511233150275,
+  "train_median": -0.033895586000000005,
+  "prior_fraud_rate": 0.0018424549957714149
+}

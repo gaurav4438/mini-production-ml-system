@@ -1,0 +1,13 @@
+# data is fetched by `python -m src.data_pipeline` (the raw CSV is 102 MB, above GitHub's limit)
+data/raw/*.csv
+data/processed/
+outputs/
+logs/*.jsonl
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+*.egg-info/
+
+# generated submission PDF (built by reports/build_report.py)
+reports/*.pdf

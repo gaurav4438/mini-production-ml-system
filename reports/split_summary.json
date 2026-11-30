@@ -1,0 +1,36 @@
+{
+  "splits": {
+    "train": {
+      "rows": 198648,
+      "frauds": 366,
+      "fraud_rate_pct": 0.1842,
+      "time_start_h": 0.0,
+      "time_end_h": 36.92
+    },
+    "val": {
+      "rows": 42722,
+      "frauds": 56,
+      "fraud_rate_pct": 0.1311,
+      "time_start_h": 36.92,
+      "time_end_h": 42.04
+    },
+    "test": {
+      "rows": 42721,
+      "frauds": 52,
+      "fraud_rate_pct": 0.1217,
+      "time_start_h": 42.04,
+      "time_end_h": 48.0
+    }
+  },
+  "leakage_audit": {
+    "train_time_max": 132928.0,
+    "val_time_min": 132929.0,
+    "val_time_max": 151328.0,
+    "test_time_min": 151329.0,
+    "temporal_order_ok": true,
+    "id_overlap": 0,
+    "test_rows_with_train_duplicate_vector": 896,
+    "frauds_among_duplicated_test_rows": 0,
+    "raw_time_used_as_feature": false
+  }
+}

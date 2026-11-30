@@ -1,0 +1,369 @@
+{
+  "results": {
+    "Prior (dummy)": {
+      "val": {
+        "pr_auc": 0.0013108000561771452,
+        "roc_auc": 0.5,
+        "recall_at_precision_0.80": 0.0,
+        "threshold_for_target_precision": NaN,
+        "threshold": 0.04299292792126362,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1_fraud": 0.0,
+        "f1_macro": 0.4996720850705017,
+        "tp": 0,
+        "fp": 0,
+        "fn": 56,
+        "tn": 42666,
+        "alerts_per_10k": 0.0,
+        "expected_cost_eur": 9237.699999999999,
+        "no_model_cost_eur": 9237.699999999999,
+        "cost_saving_pct": 0.0,
+        "fraud_amount_caught_eur": 0.0
+      },
+      "test": {
+        "pr_auc": 0.00121719997191077,
+        "roc_auc": 0.5,
+        "recall_at_precision_0.80": 0.0,
+        "threshold_for_target_precision": NaN,
+        "threshold": 0.04299292792126362,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1_fraud": 0.0,
+        "f1_macro": 0.49969551469727136,
+        "tp": 0,
+        "fp": 0,
+        "fn": 52,
+        "tn": 42669,
+        "alerts_per_10k": 0.0,
+        "expected_cost_eur": 6948.880000000001,
+        "no_model_cost_eur": 6948.880000000001,
+        "cost_saving_pct": 0.0,
+        "fraud_amount_caught_eur": 0.0
+      }
+    },
+    "Rule: V17 < -2.73": {
+      "val": {
+        "pr_auc": 0.34988448457858046,
+        "roc_auc": 0.7587645063650548,
+        "recall_at_precision_0.80": 0.0,
+        "threshold_for_target_precision": NaN,
+        "threshold": 0.7606837606837606,
+        "precision": 0.6744186046511628,
+        "recall": 0.5178571428571429,
+        "f1_fraud": 0.5858585858585859,
+        "f1_macro": 0.7926890913943465,
+        "tp": 29,
+        "fp": 14,
+        "fn": 27,
+        "tn": 42652,
+        "alerts_per_10k": 10.06507185993165,
+        "expected_cost_eur": 2349.2599999999998,
+        "no_model_cost_eur": 9237.699999999999,
+        "cost_saving_pct": 74.56877794256145,
+        "fraud_amount_caught_eur": 6523.4400000000005
+      },
+      "test": {
+        "pr_auc": 0.36485112189683716,
+        "roc_auc": 0.7402908705112882,
+        "recall_at_precision_0.80": 0.0,
+        "threshold_for_target_precision": NaN,
+        "threshold": 0.7606837606837606,
+        "precision": 0.7575757575757576,
+        "recall": 0.4807692307692308,
+        "f1_fraud": 0.5882352941176471,
+        "f1_macro": 0.7939126257951896,
+        "tp": 25,
+        "fp": 8,
+        "fn": 27,
+        "tn": 42661,
+        "alerts_per_10k": 7.724538283279886,
+        "expected_cost_eur": 4802.169999999999,
+        "no_model_cost_eur": 6948.880000000001,
+        "cost_saving_pct": 30.89289209196304,
+        "fraud_amount_caught_eur": 1811.71
+      }
+    },
+    "Logistic (balanced)": {
+      "val": {
+        "pr_auc": 0.8075715187586514,
+        "roc_auc": 0.9816640550187168,
+        "recall_at_precision_0.80": 0.7142857142857143,
+        "threshold_for_target_precision": 0.9999969731293534,
+        "threshold": 0.999,
+        "precision": 0.5402298850574713,
+        "recall": 0.8392857142857143,
+        "f1_fraud": 0.6573426573426573,
+        "f1_macro": 0.8283841104675561,
+        "tp": 47,
+        "fp": 40,
+        "fn": 9,
+        "tn": 42626,
+        "alerts_per_10k": 20.36421515846636,
+        "expected_cost_eur": 498.31000000000006,
+        "no_model_cost_eur": 9237.699999999999,
+        "cost_saving_pct": 94.60569189300368,
+        "fraud_amount_caught_eur": 8234.390000000001
+      },
+      "test": {
+        "pr_auc": 0.69215653350739,
+        "roc_auc": 0.9770388157859156,
+        "recall_at_precision_0.80": 0.6730769230769231,
+        "threshold_for_target_precision": 0.9999852649795237,
+        "threshold": 0.999,
+        "precision": 0.5909090909090909,
+        "recall": 0.75,
+        "f1_fraud": 0.6610169491525424,
+        "f1_macro": 0.8302740739387015,
+        "tp": 39,
+        "fp": 27,
+        "fn": 13,
+        "tn": 42642,
+        "alerts_per_10k": 15.449076566559771,
+        "expected_cost_eur": 2702.4,
+        "no_model_cost_eur": 6948.880000000001,
+        "cost_saving_pct": 61.110279642186946,
+        "fraud_amount_caught_eur": 3796.48,
+        "pr_auc_95ci": [
+          0.5516827026375765,
+          0.8302923265740753
+        ]
+      }
+    },
+    "LightGBM (tuned)": {
+      "val": {
+        "pr_auc": 0.85627045067437,
+        "roc_auc": 0.9885225606203668,
+        "recall_at_precision_0.80": 0.7857142857142857,
+        "threshold_for_target_precision": 0.05719080483983784,
+        "threshold": 0.02879042496266447,
+        "precision": 0.6818181818181818,
+        "recall": 0.8035714285714286,
+        "f1_fraud": 0.7377049180327869,
+        "f1_macro": 0.868664934110742,
+        "tp": 45,
+        "fp": 21,
+        "fn": 11,
+        "tn": 42645,
+        "alerts_per_10k": 15.44871494780207,
+        "expected_cost_eur": 436.3,
+        "no_model_cost_eur": 9237.699999999999,
+        "cost_saving_pct": 95.27696288037065,
+        "fraud_amount_caught_eur": 8231.400000000001
+      },
+      "test": {
+        "pr_auc": 0.7594114656219938,
+        "roc_auc": 0.9815327106510402,
+        "recall_at_precision_0.80": 0.75,
+        "threshold_for_target_precision": 0.14277514175783845,
+        "threshold": 0.02879042496266447,
+        "precision": 0.6290322580645161,
+        "recall": 0.75,
+        "f1_fraud": 0.6842105263157895,
+        "f1_macro": 0.841894312473477,
+        "tp": 39,
+        "fp": 23,
+        "fn": 13,
+        "tn": 42646,
+        "alerts_per_10k": 14.51276889585918,
+        "expected_cost_eur": 2682.4,
+        "no_model_cost_eur": 6948.880000000001,
+        "cost_saving_pct": 61.39809580824536,
+        "fraud_amount_caught_eur": 3796.48,
+        "pr_auc_95ci": [
+          0.6373031115937793,
+          0.862249075401128
+        ]
+      }
+    }
+  },
+  "lgbm_trials": [
+    {
+      "num_leaves": 15,
+      "min_child_samples": 20,
+      "scale_pos_weight": 1.0,
+      "best_iteration": 102,
+      "val_pr_auc": 0.8443,
+      "fit_seconds": 3.9
+    },
+    {
+      "num_leaves": 15,
+      "min_child_samples": 20,
+      "scale_pos_weight": 23.3,
+      "best_iteration": 655,
+      "val_pr_auc": 0.7981,
+      "fit_seconds": 12.9
+    },
+    {
+      "num_leaves": 15,
+      "min_child_samples": 20,
+      "scale_pos_weight": 541.8,
+      "best_iteration": 2,
+      "val_pr_auc": 0.6104,
+      "fit_seconds": 2.9
+    },
+    {
+      "num_leaves": 15,
+      "min_child_samples": 100,
+      "scale_pos_weight": 1.0,
+      "best_iteration": 173,
+      "val_pr_auc": 0.8515,
+      "fit_seconds": 5.2
+    },
+    {
+      "num_leaves": 15,
+      "min_child_samples": 100,
+      "scale_pos_weight": 23.3,
+      "best_iteration": 662,
+      "val_pr_auc": 0.8276,
+      "fit_seconds": 13.0
+    },
+    {
+      "num_leaves": 15,
+      "min_child_samples": 100,
+      "scale_pos_weight": 541.8,
+      "best_iteration": 1124,
+      "val_pr_auc": 0.8081,
+      "fit_seconds": 21.2
+    },
+    {
+      "num_leaves": 31,
+      "min_child_samples": 20,
+      "scale_pos_weight": 1.0,
+      "best_iteration": 158,
+      "val_pr_auc": 0.8524,
+      "fit_seconds": 5.5
+    },
+    {
+      "num_leaves": 31,
+      "min_child_samples": 20,
+      "scale_pos_weight": 23.3,
+      "best_iteration": 420,
+      "val_pr_auc": 0.797,
+      "fit_seconds": 10.9
+    },
+    {
+      "num_leaves": 31,
+      "min_child_samples": 20,
+      "scale_pos_weight": 541.8,
+      "best_iteration": 1086,
+      "val_pr_auc": 0.784,
+      "fit_seconds": 23.5
+    },
+    {
+      "num_leaves": 31,
+      "min_child_samples": 100,
+      "scale_pos_weight": 1.0,
+      "best_iteration": 166,
+      "val_pr_auc": 0.8563,
+      "fit_seconds": 5.7
+    },
+    {
+      "num_leaves": 31,
+      "min_child_samples": 100,
+      "scale_pos_weight": 23.3,
+      "best_iteration": 365,
+      "val_pr_auc": 0.8265,
+      "fit_seconds": 10.0
+    },
+    {
+      "num_leaves": 31,
+      "min_child_samples": 100,
+      "scale_pos_weight": 541.8,
+      "best_iteration": 723,
+      "val_pr_auc": 0.8126,
+      "fit_seconds": 16.1
+    }
+  ],
+  "neg_pos_ratio": 541.7540983606557,
+  "logreg_best_C": 1.0,
+  "heuristic_rule": {
+    "feature": "V17",
+    "direction": "less_than",
+    "threshold": -2.727255265230108,
+    "score_if_flagged": 0.7606837606837606,
+    "score_if_not_flagged": 0.0004992511233150275,
+    "train_median": -0.033895586000000005,
+    "prior_fraud_rate": 0.0018424549957714149
+  },
+  "chosen_threshold": 0.02879042496266447,
+  "threshold_selection": {
+    "Prior (dummy)": {
+      "threshold": 0.04299292792126362,
+      "argmin_threshold": 0.0018502420933363057,
+      "min_cost": 9237.700000000004,
+      "near_optimal_range": [
+        0.0018502420933363057,
+        0.999
+      ],
+      "cost_at_threshold": 9237.700000000004
+    },
+    "Logistic (balanced)": {
+      "threshold": 0.999,
+      "argmin_threshold": 0.999,
+      "min_cost": 498.30999999999995,
+      "near_optimal_range": [
+        0.999,
+        0.999
+      ],
+      "cost_at_threshold": 498.30999999999995
+    },
+    "LightGBM (tuned)": {
+      "threshold": 0.02879042496266447,
+      "argmin_threshold": 0.04512476975914906,
+      "min_cost": 401.29999999999995,
+      "near_optimal_range": [
+        0.017867791641555816,
+        0.04639009599837929
+      ],
+      "cost_at_threshold": 436.29999999999995
+    }
+  },
+  "threshold_sensitivity_test": {
+    "chosen": {
+      "threshold": 0.02879042496266447,
+      "precision": 0.6290322580645161,
+      "recall": 0.75,
+      "f1_fraud": 0.6842105263157895,
+      "f1_macro": 0.841894312473477,
+      "tp": 39,
+      "fp": 23,
+      "fn": 13,
+      "tn": 42646,
+      "alerts_per_10k": 14.51276889585918,
+      "expected_cost_eur": 2682.4,
+      "no_model_cost_eur": 6948.880000000001,
+      "cost_saving_pct": 61.39809580824536,
+      "fraud_amount_caught_eur": 3796.48
+    },
+    "raw_argmin": {
+      "threshold": 0.04512476975914906,
+      "precision": 0.7090909090909091,
+      "recall": 0.75,
+      "f1_fraud": 0.7289719626168224,
+      "f1_macro": 0.864316062752133,
+      "tp": 39,
+      "fp": 16,
+      "fn": 13,
+      "tn": 42653,
+      "alerts_per_10k": 12.874230472133142,
+      "expected_cost_eur": 2647.4,
+      "no_model_cost_eur": 6948.880000000001,
+      "cost_saving_pct": 61.90177409884758,
+      "fraud_amount_caught_eur": 3796.48
+    }
+  },
+  "feature_importance_gain_top10": {
+    "V14": 36433.4,
+    "V10": 11783.0,
+    "V17": 5295.3,
+    "V4": 3068.6,
+    "V12": 1982.0,
+    "log_amount": 1146.2,
+    "hour_sin": 884.3,
+    "V8": 871.1,
+    "V26": 862.4,
+    "V11": 757.4
+  },
+  "train_seconds_total": 165.8
+}

@@ -1,0 +1,44 @@
+{
+  "threshold": 0.02879042496266447,
+  "frauds": 52,
+  "caught": 39,
+  "missed": 13,
+  "fraud_amount_total": 6168.88,
+  "fraud_amount_missed": 2372.4,
+  "largest_missed": [
+    {
+      "transaction_id": "tx_249239",
+      "Amount": 1096.99,
+      "score": 0.00044
+    },
+    {
+      "transaction_id": "tx_275992",
+      "Amount": 634.3,
+      "score": 0.00755
+    },
+    {
+      "transaction_id": "tx_245556",
+      "Amount": 357.95,
+      "score": 0.00692
+    },
+    {
+      "transaction_id": "tx_254344",
+      "Amount": 187.11,
+      "score": 0.00017
+    },
+    {
+      "transaction_id": "tx_281674",
+      "Amount": 42.53,
+      "score": 0.00014
+    }
+  ],
+  "missed_score_median": 0.00044,
+  "false_positives": 23,
+  "false_positive_amount_median": 13.91,
+  "confusion_matrix": {
+    "tp": 39,
+    "fn": 13,
+    "fp": 23,
+    "tn": 42646
+  }
+}

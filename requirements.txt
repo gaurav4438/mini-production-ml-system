@@ -1,0 +1,26 @@
+# Pinned. Tested in fresh virtualenvs on Python 3.11, 3.12 and 3.13 (Linux x86_64).
+# --- core ML ---
+numpy==2.4.6
+pandas==3.0.5
+scikit-learn==1.9.1
+scipy==1.17.1
+lightgbm==4.7.0
+joblib==1.6.0
+threadpoolctl==3.7.0
+# --- serving ---
+fastapi==0.165.0
+starlette==1.7.0
+uvicorn==0.54.0
+pydantic==2.13.5
+pydantic-core==2.46.5
+annotated-types==0.8.0
+typing-extensions==4.16.0
+anyio==4.15.1
+h11==0.16.0
+click==8.5.0
+# --- testing / benchmarking ---
+httpx==0.28.1
+pytest==9.1.1
+# --- report figures + PDF ---
+matplotlib==3.11.2
+reportlab==5.0.1

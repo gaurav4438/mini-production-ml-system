@@ -1,0 +1,391 @@
+{
+  "tier1_data_quality_alerts": [],
+  "tier3_features_drifted": [
+    "V1",
+    "V3",
+    "V4",
+    "V5",
+    "V6",
+    "V11",
+    "V12",
+    "V15",
+    "V20",
+    "V21",
+    "V22",
+    "V23",
+    "V25",
+    "V28",
+    "hour_sin",
+    "hour_cos"
+  ],
+  "tier3_top_features_drifted": [
+    "V4",
+    "V12"
+  ],
+  "importance_weighted_psi": 0.1883,
+  "features": [
+    {
+      "feature": "V1",
+      "importance": 0.0061,
+      "top_feature": false,
+      "psi": 1.0141,
+      "ks_d": 0.3044,
+      "ks_p": 0.0,
+      "missing_rate": 0.0,
+      "missing_jump": 0.0,
+      "status": "DRIFT"
+    },
+    {
+      "feature": "V2",
+      "importance": 0.0048,
+      "top_feature": false,
+      "psi": 0.0218,
+      "ks_d": 0.0423,
+      "ks_p": 2.0634847726158032e-07,
+      "missing_rate": 0.0,
+      "missing_jump": 0.0,
+      "status": "OK"
+    },
+    {
+      "feature": "V3",
+      "importance": 0.0089,
+      "top_feature": false,
+      "psi": 0.7503,
+      "ks_d": 0.3839,
+      "ks_p": 0.0,
+      "missing_rate": 0.0,
+      "missing_jump": 0.0,
+      "status": "DRIFT"
+    },
+    {
+      "feature": "V4",
+      "importance": 0.0417,
+      "top_feature": true,
+      "psi": 0.1476,
+      "ks_d": 0.1525,
+      "ks_p": 2.0768006332824677e-91,
+      "missing_rate": 0.0,
+      "missing_jump": 0.0,
+      "status": "DRIFT"
+    },
+    {
+      "feature": "V5",
+      "importance": 0.0066,
+      "top_feature": false,
+      "psi": 0.1669,
+      "ks_d": 0.1742,
+      "ks_p": 3.0070496769636267e-119,
+      "missing_rate": 0.0,
+      "missing_jump": 0.0,
+      "status": "DRIFT"
+    },
+    {
+      "feature": "V6",
+      "importance": 0.0063,
+      "top_feature": false,
+      "psi": 0.0666,
+      "ks_d": 0.1174,
+      "ks_p": 3.354450926393403e-54,
+      "missing_rate": 0.0,
+      "missing_jump": 0.0,
+      "status": "DRIFT"
+    },
+    {
+      "feature": "V7",
+      "importance": 0.0103,
+      "top_feature": false,
+      "psi": 0.0745,
+      "ks_d": 0.0971,
+      "ks_p": 3.534778681700435e-37,
+      "missing_rate": 0.0,
+      "missing_jump": 0.0,
+      "status": "OK"
+    },
+    {
+      "feature": "V8",
+      "importance": 0.0118,
+      "top_feature": false,
+      "psi": 0.0421,
+      "ks_d": 0.0717,
+      "ks_p": 1.7757071910123458e-20,
+      "missing_rate": 0.0,
+      "missing_jump": 0.0,
+      "status": "OK"
+    },
+    {
+      "feature": "V9",
+      "importance": 0.0039,
+      "top_feature": false,
+      "psi": 0.0636,
+      "ks_d": 0.0638,
+      "ks_p": 2.8630967695235454e-16,
+      "missing_rate": 0.0,
+      "missing_jump": 0.0,
+      "status": "OK"
+    },
+    {
+      "feature": "V10",
+      "importance": 0.16,
+      "top_feature": true,
+      "psi": 0.0329,
+      "ks_d": 0.0465,
+      "ks_p": 7.4353662235083714e-09,
+      "missing_rate": 0.0,
+      "missing_jump": 0.0,
+      "status": "OK"
+    },
+    {
+      "feature": "V11",
+      "importance": 0.0103,
+      "top_feature": false,
+      "psi": 0.3438,
+      "ks_d": 0.169,
+      "ks_p": 2.727358385149733e-112,
+      "missing_rate": 0.0,
+      "missing_jump": 0.0,
+      "status": "DRIFT"
+    },
+    {
+      "feature": "V12",
+      "importance": 0.0269,
+      "top_feature": true,
+      "psi": 0.2224,
+      "ks_d": 0.107,
+      "ks_p": 4.2723899015172806e-45,
+      "missing_rate": 0.0,
+      "missing_jump": 0.0,
+      "status": "DRIFT"
+    },
+    {
+      "feature": "V13",
+      "importance": 0.0072,
+      "top_feature": false,
+      "psi": 0.0406,
+      "ks_d": 0.0477,
+      "ks_p": 2.65495492059078e-09,
+      "missing_rate": 0.0,
+      "missing_jump": 0.0,
+      "status": "OK"
+    },
+    {
+      "feature": "V14",
+      "importance": 0.4949,
+      "top_feature": true,
+      "psi": 0.0779,
+      "ks_d": 0.0967,
+      "ks_p": 7.330290062113825e-37,
+      "missing_rate": 0.0,
+      "missing_jump": 0.0,
+      "status": "OK"
+    },
+    {
+      "feature": "V15",
+      "importance": 0.0063,
+      "top_feature": false,
+      "psi": 0.219,
+      "ks_d": 0.1996,
+      "ks_p": 1.0618251136954006e-156,
+      "missing_rate": 0.0,
+      "missing_jump": 0.0,
+      "status": "DRIFT"
+    },
+    {
+      "feature": "V16",
+      "importance": 0.0058,
+      "top_feature": false,
+      "psi": 0.0108,
+      "ks_d": 0.0276,
+      "ks_p": 0.0021917660383820653,
+      "missing_rate": 0.0,
+      "missing_jump": 0.0,
+      "status": "OK"
+    },
+    {
+      "feature": "V17",
+      "importance": 0.0719,
+      "top_feature": true,
+      "psi": 0.043,
+      "ks_d": 0.0891,
+      "ks_p": 2.138892752139392e-31,
+      "missing_rate": 0.0,
+      "missing_jump": 0.0,
+      "status": "OK"
+    },
+    {
+      "feature": "V18",
+      "importance": 0.0064,
+      "top_feature": false,
+      "psi": 0.0265,
+      "ks_d": 0.0542,
+      "ks_p": 7.077728861426261e-12,
+      "missing_rate": 0.0,
+      "missing_jump": 0.0,
+      "status": "OK"
+    },
+    {
+      "feature": "V19",
+      "importance": 0.0075,
+      "top_feature": false,
+      "psi": 0.0338,
+      "ks_d": 0.0675,
+      "ks_p": 3.584527991432882e-18,
+      "missing_rate": 0.0,
+      "missing_jump": 0.0,
+      "status": "OK"
+    },
+    {
+      "feature": "V20",
+      "importance": 0.0095,
+      "top_feature": false,
+      "psi": 0.0553,
+      "ks_d": 0.1112,
+      "ks_p": 1.163769687729429e-48,
+      "missing_rate": 0.0,
+      "missing_jump": 0.0,
+      "status": "DRIFT"
+    },
+    {
+      "feature": "V21",
+      "importance": 0.009,
+      "top_feature": false,
+      "psi": 0.1012,
+      "ks_d": 0.1141,
+      "ks_p": 3.140843311250536e-51,
+      "missing_rate": 0.0,
+      "missing_jump": 0.0,
+      "status": "DRIFT"
+    },
+    {
+      "feature": "V22",
+      "importance": 0.0066,
+      "top_feature": false,
+      "psi": 0.1643,
+      "ks_d": 0.1553,
+      "ks_p": 9.17790560858433e-95,
+      "missing_rate": 0.0,
+      "missing_jump": 0.0,
+      "status": "DRIFT"
+    },
+    {
+      "feature": "V23",
+      "importance": 0.0058,
+      "top_feature": false,
+      "psi": 0.1333,
+      "ks_d": 0.1586,
+      "ks_p": 8.336858662499298e-99,
+      "missing_rate": 0.0,
+      "missing_jump": 0.0,
+      "status": "DRIFT"
+    },
+    {
+      "feature": "V24",
+      "importance": 0.0057,
+      "top_feature": false,
+      "psi": 0.1342,
+      "ks_d": 0.0696,
+      "ks_p": 2.6068656908573805e-19,
+      "missing_rate": 0.0,
+      "missing_jump": 0.0,
+      "status": "WARN"
+    },
+    {
+      "feature": "V25",
+      "importance": 0.0058,
+      "top_feature": false,
+      "psi": 0.286,
+      "ks_d": 0.2471,
+      "ks_p": 3.413827944602515e-241,
+      "missing_rate": 0.0,
+      "missing_jump": 0.0,
+      "status": "DRIFT"
+    },
+    {
+      "feature": "V26",
+      "importance": 0.0117,
+      "top_feature": false,
+      "psi": 0.1472,
+      "ks_d": 0.066,
+      "ks_p": 2.0304120374475053e-17,
+      "missing_rate": 0.0,
+      "missing_jump": 0.0,
+      "status": "WARN"
+    },
+    {
+      "feature": "V27",
+      "importance": 0.0072,
+      "top_feature": false,
+      "psi": 0.0437,
+      "ks_d": 0.0467,
+      "ks_p": 6.628588064775325e-09,
+      "missing_rate": 0.0,
+      "missing_jump": 0.0,
+      "status": "OK"
+    },
+    {
+      "feature": "V28",
+      "importance": 0.009,
+      "top_feature": false,
+      "psi": 0.5339,
+      "ks_d": 0.2624,
+      "ks_p": 1.7762090137259017e-272,
+      "missing_rate": 0.0,
+      "missing_jump": 0.0,
+      "status": "DRIFT"
+    },
+    {
+      "feature": "log_amount",
+      "importance": 0.0156,
+      "top_feature": false,
+      "psi": 0.0229,
+      "ks_d": 0.084,
+      "ks_p": 6.7127263691635365e-28,
+      "missing_rate": 0.0,
+      "missing_jump": 0.0,
+      "status": "OK"
+    },
+    {
+      "feature": "hour_sin",
+      "importance": 0.012,
+      "top_feature": false,
+      "psi": 5.0809,
+      "ks_d": 0.4888,
+      "ks_p": 0.0,
+      "missing_rate": 0.0,
+      "missing_jump": 0.0,
+      "status": "DRIFT"
+    },
+    {
+      "feature": "hour_cos",
+      "importance": 0.0045,
+      "top_feature": false,
+      "psi": 7.4828,
+      "ks_d": 0.6378,
+      "ks_p": 0.0,
+      "missing_rate": 0.0,
+      "missing_jump": 0.0,
+      "status": "DRIFT"
+    }
+  ],
+  "score_psi": 0.0203,
+  "alert_rate_ref": 0.0023,
+  "alert_rate_cur": 0.00101,
+  "alert_rate_ratio": 0.438,
+  "score_status": "ALERT",
+  "tier2_model_output_alerts": [
+    "alert_rate_ratio=0.44"
+  ],
+  "tier4_concept": {
+    "evaluated": true,
+    "labelled_frauds": 52,
+    "pr_auc": 0.3707,
+    "pr_auc_floor": 0.685,
+    "recall_at_threshold": 0.3846,
+    "recall_floor": 0.6,
+    "alerts": [
+      "pr_auc=0.371<80% of val 0.856",
+      "recall=0.385<0.6"
+    ]
+  },
+  "action": "RETRAIN",
+  "window_rows": 42721
+}

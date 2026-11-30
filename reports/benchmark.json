@@ -1,0 +1,187 @@
+{
+  "environment": {
+    "python": "3.11.18",
+    "cpu_count": 2,
+    "machine": "x86_64",
+    "platform": "Linux-6.18.44-fc-v880-x86_64-with-glibc2.39",
+    "server": "uvicorn, 1 worker, HTTP/1.1 keep-alive, client on same host"
+  },
+  "api_sequential": {
+    "n": 2000,
+    "mean_ms": 2.735,
+    "p50_ms": 2.668,
+    "p95_ms": 3.327,
+    "p99_ms": 3.762,
+    "max_ms": 42.67,
+    "error_rate": 0.0
+  },
+  "api_server_side": {
+    "n": 2000,
+    "mean_ms": 1.54,
+    "p50_ms": 1.505,
+    "p95_ms": 1.902,
+    "p99_ms": 2.27,
+    "max_ms": 6.777
+  },
+  "api_concurrency": [
+    {
+      "concurrency": 1,
+      "requests": 3000,
+      "throughput_rps": 335.7,
+      "error_rate": 0.0,
+      "n": 3000,
+      "mean_ms": 2.962,
+      "p50_ms": 2.83,
+      "p95_ms": 3.707,
+      "p99_ms": 5.996,
+      "max_ms": 24.409
+    },
+    {
+      "concurrency": 4,
+      "requests": 3000,
+      "throughput_rps": 473.6,
+      "error_rate": 0.0,
+      "n": 3000,
+      "mean_ms": 8.189,
+      "p50_ms": 7.862,
+      "p95_ms": 12.019,
+      "p99_ms": 15.648,
+      "max_ms": 75.496
+    },
+    {
+      "concurrency": 16,
+      "requests": 3000,
+      "throughput_rps": 408.6,
+      "error_rate": 0.0,
+      "n": 3000,
+      "mean_ms": 35.621,
+      "p50_ms": 34.477,
+      "p95_ms": 46.287,
+      "p99_ms": 87.245,
+      "max_ms": 120.574
+    }
+  ],
+  "api_batch_endpoint": {
+    "records_per_call": 100,
+    "n": 100,
+    "mean_ms": 11.425,
+    "p50_ms": 11.028,
+    "p95_ms": 15.6,
+    "p99_ms": 17.271,
+    "max_ms": 18.26,
+    "records_per_s": 8752.7
+  },
+  "in_process": {
+    "single_row": {
+      "n": 5000,
+      "mean_ms": 0.108,
+      "p50_ms": 0.097,
+      "p95_ms": 0.197,
+      "p99_ms": 0.332,
+      "max_ms": 1.444
+    },
+    "sklearn_pipeline_single_row": {
+      "n": 300,
+      "mean_ms": 10.58,
+      "p50_ms": 10.086,
+      "p95_ms": 14.639,
+      "p99_ms": 16.384,
+      "max_ms": 81.862
+    },
+    "booster_only_single_row": {
+      "n": 300,
+      "mean_ms": 0.088,
+      "p50_ms": 0.08,
+      "p95_ms": 0.129,
+      "p99_ms": 0.177,
+      "max_ms": 0.271
+    },
+    "vectorized_records_per_s": {
+      "100": 93830.2,
+      "1000": 139489.4,
+      "10000": 139147.1,
+      "42721": 146699.5
+    }
+  },
+  "batch_cli": [
+    {
+      "rows": 42721,
+      "records_per_s_end_to_end": 81548.7,
+      "records_per_s_scoring_only": 139361.7,
+      "elapsed_s": 0.524
+    },
+    {
+      "rows": 427210,
+      "records_per_s_end_to_end": 72894.0,
+      "records_per_s_scoring_only": 116407.5,
+      "elapsed_s": 5.861
+    }
+  ],
+  "robustness": [
+    {
+      "case": "valid transaction",
+      "status": 200,
+      "behaviour": "score=0.0012, path=model"
+    },
+    {
+      "case": "3 PCA features + Time missing",
+      "status": 200,
+      "behaviour": "score=0.0006, path=model, warnings=['imputed_train_median:Time,V2,V7,V11']"
+    },
+    {
+      "case": "extreme outlier V14 = 1e5",
+      "status": 200,
+      "behaviour": "score=0.0001, path=model, warnings=['clipped_to_train_range:V14']"
+    },
+    {
+      "case": "extreme outlier Amount = 999,999",
+      "status": 200,
+      "behaviour": "score=0.0036, path=model, warnings=['clipped_to_train_range:log_amount']"
+    },
+    {
+      "case": "Amount above limit (2e6)",
+      "status": 422,
+      "behaviour": "Amount: Input should be less than or equal to 1000000"
+    },
+    {
+      "case": "negative Amount",
+      "status": 422,
+      "behaviour": "Amount: Input should be greater than or equal to 0"
+    },
+    {
+      "case": "Amount missing",
+      "status": 422,
+      "behaviour": "Amount: Field required"
+    },
+    {
+      "case": "string in numeric field",
+      "status": 422,
+      "behaviour": "V1: Input should be a valid number, unable to parse string as a number"
+    },
+    {
+      "case": "unknown extra field",
+      "status": 422,
+      "behaviour": "card_number: Extra inputs are not permitted"
+    },
+    {
+      "case": "all V1..V28 missing",
+      "status": 422,
+      "behaviour": "body: Value error, only 0/28 of V1..V28 supplied; at least 14 are required to score"
+    },
+    {
+      "case": "empty body",
+      "status": 422,
+      "behaviour": "transaction_id: Field required; Amount: Field required"
+    },
+    {
+      "case": "NaN literal in JSON",
+      "status": 422,
+      "behaviour": "rejected (allow_inf_nan=False)"
+    },
+    {
+      "case": "malformed JSON",
+      "status": 422,
+      "behaviour": "invalid_payload"
+    }
+  ]
+}
