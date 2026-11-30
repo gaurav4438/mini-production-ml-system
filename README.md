@@ -1,7 +1,7 @@
 # Mini Production ML System: Real-Time Card Fraud Scoring
 
-An end-to-end production ML system for **Option B (Financial Transaction Fraud Detection)**
-of the BITS WILP *ML Model Engineering* assignment. It covers leak-free temporal splitting, a
+An end-to-end production ML system for **(Financial Transaction Fraud Detection)**
+of the *ML Model Engineering* assignment. It covers leak-free temporal splitting, a
 train-only preprocessing pipeline, interpretable baselines plus a tuned LightGBM, cost-optimal
 thresholding, a FastAPI service with Pydantic validation and a fallback path, a batch scoring
 CLI, empirical latency and throughput profiling, and tiered drift monitoring.
