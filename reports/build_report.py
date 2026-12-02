@@ -287,7 +287,7 @@ def build(student_id: str, name: str, repo: str, out_dir: Path) -> Path:
           "on train and only <font name='Mono' size='9'>transform</font>-ed on validation, test and live traffic."),
         P("<b>Baselines.</b> (1) A prior-only dummy model gives the chance level. (2) An interpretable one-feature "
           f"rule, learned on train by searching every V-feature and direction: flag if <b>{rule['feature']} &lt; "
-          f"{rule['threshold']:.2f}</b>. This rule is also the production fallback (§5.4). (3) A class-balanced "
+          f"{rule['threshold']:.2f}</b>. This rule is also the production fallback (see Section 5.4). (3) A class-balanced "
           f"logistic regression with C tuned on validation (C = {M['logreg_best_C']})."),
         P(f"<b>Model.</b> LightGBM (gradient-boosted trees), with a 12-point grid over leaves, minimum child "
           f"size and class weight, early-stopped on validation PR-AUC. Best configuration: "
@@ -332,7 +332,7 @@ def build(student_id: str, name: str, repo: str, out_dir: Path) -> Path:
           f"It catches {pct(lt[rkey])} of test fraud at ≥ 80% precision, against {pct(res[LR]['test'][rkey])} for the "
           f"logistic model. The validation→test drop (PR-AUC {f3(lv['pr_auc'])} → {f3(lt['pr_auc'])}) is within "
           f"the wide bootstrap interval that 52 test frauds allow, but it is also consistent with the covariate "
-          f"shift analysed in §5.3. Gain importance is concentrated in a few components: "
+          f"shift analysed in Section 5.3. Gain importance is concentrated in a few components: "
           + ", ".join(f"{k} {100 * v / sum(M['feature_importance_gain_top10'].values()):.0f}%" for k, v in list(M['feature_importance_gain_top10'].items())[:4])
           + " of top-10 gain."),
         P("<b>Choosing the operating threshold.</b> The raw minimum of validation cost was at "
@@ -360,7 +360,7 @@ def build(student_id: str, name: str, repo: str, out_dir: Path) -> Path:
           f"{pct(sum(m['Amount'] for m in EA['largest_missed'][:3]) / EA['fraud_amount_missed'])} of that. "
           f"Their median score is {EA['missed_score_median']:.4f}, far below any sensible threshold. "
           f"No threshold can recover them cheaply. They need new signal, such as card history or merchant "
-          f"features, or amount-weighted training (§7)."),
+          f"features, or amount-weighted training (see Section 7)."),
     ]
 
     # ================================================================ 4. SYSTEM
